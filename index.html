@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Master</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Typing Master bosh sahifa">
+        <span class="brand-icon">T</span>
+        <span>Typing Master</span>
+      </a>
+      <nav class="nav-actions" aria-label="Main menu">
+        <button class="nav-button active" type="button" aria-label="Practice">Practice</button>
+        <button class="nav-button" type="button" aria-label="Results">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 20V10m7 10V4m7 16v-7"/>
+          </svg>
+        </button>
+        <button class="nav-button icon-button" id="themeButton" type="button" aria-label="Change theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <section class="practice-card" aria-label="Typing practice">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">time</span>
+          <strong id="timer">60</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">wpm</span>
+          <strong id="wpm">0</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">accuracy</span>
+          <strong id="accuracy">100%</strong>
+        </div>
+      </div>
+
+      <div class="text-wrap" id="textWrap" tabindex="0" aria-label="Text to type">
+        <p id="typingText"></p>
+        <textarea id="typingInput" aria-label="Typing area" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      </div>
+
+      <div class="controls">
+        <button class="restart-button" id="restartButton" type="button" aria-label="Restart practice">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const passages = [
+      "The bright morning sun filled the quiet city, and every street seemed ready for a new beginning.",
+      "Small steps create great results. The secret is to practice with patience and keep moving forward.",
+      "Read the words carefully, relax your hands, and focus on building speed without losing accuracy.",
+      "Technology connects people around the world and helps us learn, create, and solve difficult problems."
+    ];
+
+    const textElement = document.getElementById("typingText");
+    const inputElement = document.getElementById("typingInput");
+    const textWrap = document.getElementById("textWrap");
+    const timerElement = document.getElementById("timer");
+    const wpmElement = document.getElementById("wpm");
+    const accuracyElement = document.getElementById("accuracy");
+    const restartButton = document.getElementById("restartButton");
+    const themeButton = document.getElementById("themeButton");
+
+    let currentText = "";
+    let timeLeft = 60;
+    let elapsed = 0;
+    let timerId = null;
+    let started = false;
+
+    function renderText(value = "") {
+      textElement.innerHTML = "";
+      [...currentText].forEach((character, index) => {
+        const span = document.createElement("span");
+        span.textContent = character;
+        if (index < value.length) {
+          span.className = value[index] === character ? "correct" : "incorrect";
+        } else if (index === value.length) {
+          span.className = "current";
+        }
+        textElement.appendChild(span);
+      });
+    }
+
+    function updateStats() {
+      const value = inputElement.value;
+      let correct = 0;
+      [...value].forEach((character, index) => {
+        if (character === currentText[index]) correct++;
+      });
+
+      const accuracy = value.length ? Math.round((correct / value.length) * 100) : 100;
+      const minutes = elapsed / 60 || 1 / 60;
+      const wpm = elapsed ? Math.round((correct / 5) / minutes) : 0;
+
+      wpmElement.textContent = wpm;
+      accuracyElement.textContent = accuracy + "%";
+    }
+
+    function startTimer() {
+      if (started) return;
+      started = true;
+      timerId = setInterval(() => {
+        elapsed++;
+        timeLeft--;
+        timerElement.textContent = timeLeft;
+        updateStats();
+        if (timeLeft <= 0) finish();
+      }, 1000);
+    }
+
+    function finish() {
+      clearInterval(timerId);
+      inputElement.blur();
+      inputElement.disabled = true;
+    }
+
+    function resetPractice() {
+      clearInterval(timerId);
+      currentText = passages[Math.floor(Math.random() * passages.length)];
+      timeLeft = 60;
+      elapsed = 0;
+      started = false;
+      timerElement.textContent = "60";
+      wpmElement.textContent = "0";
+      accuracyElement.textContent = "100%";
+      inputElement.disabled = false;
+      inputElement.value = "";
+      renderText();
+      textWrap.focus();
+    }
+
+    inputElement.addEventListener("input", () => {
+      if (!started && inputElement.value.length) startTimer();
+      renderText(inputElement.value);
+      updateStats();
+
+      if (inputElement.value === currentText) {
+        finish();
+        setTimeout(resetPractice, 700);
+      }
+    });
+
+    textWrap.addEventListener("click", () => inputElement.focus());
+    restartButton.addEventListener("click", resetPractice);
+    themeButton.addEventListener("click", () => document.body.classList.toggle("light-theme"));
+
+    resetPractice();
+  </script>
+</body>
+</html>

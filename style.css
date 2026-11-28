@@ -1,0 +1,268 @@
+:root {
+  --page: #1d232f;
+  --panel: #2a3140;
+  --panel-deep: #252c38;
+  --text: #edf1f7;
+  --muted: #9da6b5;
+  --soft: #586175;
+  --accent: #dd9b37;
+  --accent-soft: #ad7a30;
+  --danger: #df6a73;
+  --correct: #7fc6a4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--page);
+  font-family: "Segoe UI", Arial, sans-serif;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+body.light-theme {
+  --page: #edf1f5;
+  --panel: #ffffff;
+  --panel-deep: #e8edf3;
+  --text: #293241;
+  --muted: #737d8d;
+  --soft: #bec5cf;
+  --correct: #3e9d78;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(24px, 6vw, 92px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  background: rgba(29, 35, 47, 0.92);
+}
+
+.light-theme .topbar {
+  background: rgba(237, 241, 245, 0.95);
+  border-bottom-color: rgba(41, 50, 65, 0.08);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #242a35;
+  background: var(--accent);
+  font-family: Georgia, serif;
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: 0 7px 18px rgba(221, 155, 55, 0.12);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-button,
+.restart-button {
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.nav-button {
+  height: 40px;
+  min-width: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nav-button svg,
+.restart-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-button.active,
+.nav-button:hover,
+.icon-button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.practice-card {
+  width: min(1120px, calc(100% - 48px));
+  min-height: 520px;
+  margin: clamp(70px, 11vh, 118px) auto 48px;
+  padding: 44px 64px 32px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 18px 50px rgba(10, 14, 22, 0.11);
+  position: relative;
+}
+
+.stats {
+  width: 360px;
+  margin: 0 auto 58px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 42px;
+  text-align: center;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: lowercase;
+}
+
+.stat strong {
+  color: var(--accent);
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-wrap {
+  min-height: 155px;
+  max-width: 900px;
+  margin: 0 auto;
+  outline: none;
+  cursor: text;
+  position: relative;
+}
+
+#typingText {
+  margin: 0;
+  color: var(--soft);
+  font-family: "Courier New", monospace;
+  font-size: clamp(21px, 2.15vw, 27px);
+  font-weight: 600;
+  line-height: 1.85;
+  letter-spacing: 0.2px;
+  user-select: none;
+}
+
+#typingText span.correct {
+  color: var(--correct);
+}
+
+#typingText span.incorrect {
+  color: var(--danger);
+  border-bottom: 2px solid var(--danger);
+}
+
+#typingText span.current {
+  color: var(--text);
+  border-left: 2px solid var(--accent);
+  animation: caret 1s steps(1) infinite;
+}
+
+#typingInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+}
+
+.restart-button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.restart-button:hover {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.055);
+  transform: rotate(-12deg);
+}
+
+@keyframes caret {
+  50% { border-left-color: transparent; }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 70px;
+    padding: 0 18px;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .practice-card {
+    width: calc(100% - 24px);
+    min-height: 440px;
+    margin-top: 40px;
+    padding: 36px 24px 24px;
+  }
+
+  .stats {
+    width: 290px;
+    max-width: 100%;
+    margin-bottom: 38px;
+    gap: 12px;
+  }
+
+  #typingText {
+    font-size: 19px;
+  }
+}
